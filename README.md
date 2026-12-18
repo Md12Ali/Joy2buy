@@ -10,7 +10,7 @@ Submitted for the Level 5 Diploma in Web Application Development, Unit 3: Back-E
 
 | | |
 | --- | --- |
-| Live site | <https://joy2buy-shop-218caf987cba.herokuapp.com/> |
+| Live site | <https://joy2buy.onrender.com/> |
 | Repository | <https://github.com/Md12Ali/Joy2buy> |
 | Testing report | [TESTING.md](TESTING.md) |
 | Deployment guide | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) |
@@ -481,7 +481,7 @@ The following do **not** exist in the code or database and are listed only as po
 | Input validation | Server-side validation on every form; uploaded images are verified by Pillow and limited to 2 MB. | App `forms.py`, `products/validators.py` |
 | SQL injection | All queries go through the Django ORM with bound parameters. No raw SQL. | - |
 | Cross-site scripting | Template auto-escaping everywhere. JavaScript inserts server text with `textContent`, never `innerHTML`. | Templates, `static/js/main.js` |
-| HTTPS | With `DEBUG=False`: HTTPS redirect (`SECURE_SSL_REDIRECT`, on by default), `SECURE_PROXY_SSL_HEADER` for Heroku's router, Secure session and CSRF cookies, HSTS for 30 days including subdomains, `X-Frame-Options: DENY`, `nosniff`, same-origin referrer policy. | `joy2buy/settings.py` |
+| HTTPS | With `DEBUG=False`: HTTPS redirect (`SECURE_SSL_REDIRECT`, on by default), `SECURE_PROXY_SSL_HEADER` for the hosting platform's proxy, Secure session and CSRF cookies, HSTS for 30 days including subdomains, `X-Frame-Options: DENY`, `nosniff`, same-origin referrer policy. | `joy2buy/settings.py` |
 
 Run Django's production audit at any time with `python manage.py check --deploy` (results are in [TESTING.md](TESTING.md#6-production-settings)).
 
@@ -493,8 +493,8 @@ Run Django's production audit at any time with `python manage.py check --deploy`
 Joy2buy/
 ├── manage.py
 ├── requirements.txt          Python dependencies
-├── Procfile                  Heroku process types (release: migrate, web: gunicorn)
-├── runtime.txt               Python version for Heroku (3.12)
+├── render.yaml               Render Blueprint (web service, build and start commands, env vars)
+├── build.sh                  Render build script (install, collectstatic, migrate, optional seed and superuser)
 ├── .env.example              Template for environment variables
 ├── setup.cfg                 flake8 settings
 ├── README.md / TESTING.md / DEPLOYMENT_GUIDE.md
@@ -558,15 +558,15 @@ To use MySQL instead of PostgreSQL, install `mysqlclient` and set `DATABASE_URL=
 
 ## 9. Environment variables
 
-All configuration is read from the environment (from `.env` locally, from config vars on Heroku). Nothing secret is stored in the repository.
+All configuration is read from the environment (from `.env` locally, from environment variables on Render). Nothing secret is stored in the repository.
 
 | Variable | Required | Default | Production value | Purpose |
 | --- | --- | --- | --- | --- |
 | `SECRET_KEY` | Yes when `DEBUG=False` | Random throwaway key only when `DEBUG=True` | 50+ random characters | Signs sessions and CSRF tokens. The app will not start in production without it. |
 | `DEBUG` | No | `False` | `False` | Never `True` on a public site. |
-| `ALLOWED_HOSTS` | Yes in production | `localhost,127.0.0.1` | `joy2buy-shop-218caf987cba.herokuapp.com` | Comma-separated host names the site answers to. |
-| `CSRF_TRUSTED_ORIGINS` | Yes in production | empty | `https://joy2buy-shop-218caf987cba.herokuapp.com` | Origins (with scheme) allowed to submit forms. |
-| `DATABASE_URL` | Yes in production | SQLite file `db.sqlite3` | Set by the Heroku Postgres add-on | Database connection. |
+| `ALLOWED_HOSTS` | Yes in production | `localhost,127.0.0.1` | Added automatically on Render (`RENDER_EXTERNAL_HOSTNAME`); set by hand only for a custom domain | Comma-separated host names the site answers to. |
+| `CSRF_TRUSTED_ORIGINS` | Yes in production | empty | Added automatically on Render; set by hand only for a custom domain | Origins (with scheme) allowed to submit forms. |
+| `DATABASE_URL` | Yes in production | SQLite file `db.sqlite3` | Neon PostgreSQL connection string | Database connection. |
 | `DATABASE_SSL_REQUIRE` | Recommended | `False` | `True` | Require TLS to the database. |
 | `SECURE_SSL_REDIRECT` | No | `True` when `DEBUG=False` | Leave unset (`True`) | Redirect HTTP to HTTPS. Also controls Secure cookies and HSTS; set `False` only for a local plain-HTTP run. |
 | `USE_AWS` | For persistent uploads | `False` | `True` | Store uploaded images in Amazon S3 (see below). |
@@ -578,7 +578,7 @@ All configuration is read from the environment (from `.env` locally, from config
 
 ### Persistent image storage
 
-Heroku's file system is temporary: anything written to `media/` disappears when the dyno restarts (at least once a day and on every deploy). Product and category photos uploaded through the site therefore need external storage in production. With `USE_AWS=True` the default file storage becomes `storages.backends.s3.S3Storage` and `MEDIA_URL` points at the bucket. Without S3 the store still works, and products without a photo show a coloured tile with their initials. Step-by-step bucket setup is in [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md#6-persistent-image-storage-amazon-s3).
+Render's free file system is temporary: anything written to `media/` disappears when the service restarts or redeploys. Product and category photos uploaded through the site therefore need external storage in production. With `USE_AWS=True` the default file storage becomes `storages.backends.s3.S3Storage` and `MEDIA_URL` points at the bucket. Without S3 the store still works, and products without a photo show a coloured tile with their initials. Step-by-step bucket setup is in [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md#5-persistent-image-storage-amazon-s3-optional).
 
 ---
 
@@ -604,17 +604,25 @@ The full report, with commands, outputs, manual test steps, bugs found and fixed
 
 ## 11. Deployment
 
-The live site runs on Heroku with Heroku Postgres. Complete, tested instructions are in **[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)**. In short:
+The live site runs on Render (web service) with a Neon PostgreSQL database. Complete instructions are in **[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)**. In short:
 
-```bash
-heroku create <app-name>
-heroku addons:create heroku-postgresql:essential-0
-heroku config:set SECRET_KEY="<random>" DEBUG=False DATABASE_SSL_REQUIRE=True \
-    ALLOWED_HOSTS=<app-host> CSRF_TRUSTED_ORIGINS=https://<app-host>
-git push heroku main          # build runs collectstatic; release phase runs migrate
-heroku run python manage.py seed_store
-heroku run python manage.py createsuperuser
-```
+1. Create a PostgreSQL database (this deployment uses Neon; Supabase or Render Postgres work the same way) and copy its connection string.
+2. In Render choose **New > Blueprint** and select this repository. `render.yaml` defines the service; `build.sh` installs packages, runs `collectstatic` and `migrate`, loads the sample catalogue and creates the staff account.
+3. Enter `DATABASE_URL` and the `DJANGO_SUPERUSER_*` values when Render asks. `SECRET_KEY` is generated by Render.
+
+### Move from Heroku to Render (December 2026)
+
+The site was first deployed on Heroku. Access to the Heroku account used for submission was lost (the college email's authenticator could no longer be reached and Heroku support did not respond), and payments to Heroku had been blocked by the bank, so the project was redeployed on Render with the tutors' agreement. The application code is unchanged; only hosting configuration changed:
+
+| Heroku | Render |
+| --- | --- |
+| `Procfile` (release and web processes) | `render.yaml` and `build.sh` |
+| `runtime.txt` | `PYTHON_VERSION` in `render.yaml` |
+| Heroku Postgres add-on | Neon PostgreSQL via `DATABASE_URL` |
+| Host added by hand to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` | Added automatically from `RENDER_EXTERNAL_HOSTNAME` (small change in `joy2buy/settings.py`) |
+| `heroku run ...` commands | Run during the build by `build.sh` |
+
+The corrections made in response to the assessment feedback are listed in [section 12](#12-development-process) and are unchanged by the move. The old `*.herokuapp.com` address no longer applies; references to it in historical test records in [TESTING.md](TESTING.md) are kept as a record of the earlier runs.
 
 ---
 

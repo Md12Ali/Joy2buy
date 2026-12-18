@@ -48,7 +48,7 @@ The test environment's network blocked `validator.w3.org`, `cdn.jsdelivr.net` an
 - **Bootstrap 5.3.3:** browser requests for the jsDelivr files were answered from the identical npm package (`--npm-mirror`). jsDelivr's `/npm/` URLs serve that package's files unchanged.
 - **Live site:** the environment above could not reach <https://joy2buy-shop-218caf987cba.herokuapp.com/>, so the live checks were run from GitHub Actions instead; see [section 8](#8-deployment-verification).
 
-The fresh-clone setup in the README was also followed literally on Python 3.12.3 (the version in `runtime.txt`), using SQLite:
+The fresh-clone setup in the README was also followed literally on Python 3.12.3 (the version in `render.yaml`, which replaced `runtime.txt`), using SQLite:
 - `seed_store` added 6 categories and 18 products; a second run added nothing.
 - `createsuperuser` worked.
 - `/`, `/cart/`, `/account/login/`, a product page and `/admin/login/` all returned 200.

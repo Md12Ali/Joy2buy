@@ -1,0 +1,30 @@
+# Render Blueprint for JOY2BUY. The database is external (Supabase or any
+# PostgreSQL); paste its connection string into DATABASE_URL when prompted.
+services:
+  - type: web
+    name: joy2buy
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: ./build.sh
+    startCommand: gunicorn joy2buy.wsgi --log-file -
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL_REQUIRE
+        value: "True"
+      - key: SEED_STORE
+        value: "true"
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

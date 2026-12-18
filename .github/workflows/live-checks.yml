@@ -13,7 +13,7 @@ on:
     inputs:
       base_url:
         description: Site to check
-        default: https://joy2buy-shop-218caf987cba.herokuapp.com/
+        default: https://joy2buy.onrender.com/
         required: true
 
 jobs:
