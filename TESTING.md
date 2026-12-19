@@ -762,6 +762,7 @@ These checks were run after the move to Render, on commit `3ebc308` (the deploye
 | Check | Tool | Result |
 | --- | --- | --- |
 | HTML: home, category, cart, sign-in, sign-up and 404 pages | Nu HTML checker (`vnu.jar`, the engine behind validator.w3.org), run on the pages served by the same templates locally | No errors found |
+| HTML: live home page, https://joy2buy.onrender.com/ | W3C Nu HTML Checker at validator.w3.org/nu (vnu 26.12.18), run from a phone browser | "Document checking completed. No errors or warnings to show." Screenshot: [`assets/images/screenshots/w3c-html-live-home-2026-12-19.png`](assets/images/screenshots/w3c-html-live-home-2026-12-19.png). The image report says there are no `<img>` elements, which is expected: products without photos use a placeholder `div` with `role="img"` |
 | CSS: `static/css/style.css` | W3C CSS Validator (CSS level 3 + SVG), run on the live file | No errors. Six warnings remain: five say CSS variables cannot be checked statically, and one notes an intentional background and border colour match |
 | JavaScript: `static/js/main.js` | ESLint 9 with the repo's `eslint.config.mjs` (recommended rules, browser globals) | No problems. The same config reports `no-undef` on a deliberately broken sample, so the check is working |
 | Live pages | Chrome on the live site | Home, a category page, cart and sign-in load. A missing page shows the 404 screen with links back to the shop |
@@ -773,6 +774,6 @@ These checks were run after the move to Render, on commit `3ebc308` (the deploye
 
 **Not done**
 
-- The W3C HTML validator on the live URLs was blocked by its bot check, so the HTML check was run locally instead.
+- The other live pages were not run through validator.w3.org, because its bot check blocked the automated run. They were checked locally with the same engine (see above). The live home page was later checked by hand on validator.w3.org with no errors or warnings.
 - Signed-in pages (staff management, checkout) were not tested on the live site, because they need an account login.
 - The admin password and `SECRET_KEY` were rotated on Render on 19 December 2026, after they were shared during development. Both are now held only in the Render environment settings.
