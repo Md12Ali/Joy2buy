@@ -1,0 +1,13 @@
+Validation results, 19 December 2026
+Commit: 42bd669
+
+HTML (Nu validator, same engine as validator.w3.org, run on pages from the same templates):
+Document checking completed. No errors found.
+
+Live CSS (W3C CSS Validator, CSS level 3 + SVG, https://joy2buy.onrender.com/static/css/style.css):
+No errors. 6 warnings: 5 about CSS variables (cannot be checked statically), 1 intentional colour match.
+
+JavaScript (ESLint 9, repo config, static/js/main.js):
+No problems.
+
+Note: the live W3C HTML validator blocked automated access (bot check), so HTML was validated locally.
