@@ -614,7 +614,7 @@ The site has two kinds of account:
 
 To test staff features, sign in at `/account/login/` with the staff account. The **Store management** link appears in the account menu. A customer test account is enough to test checkout and order history.
 
-Passwords are never committed to the repository. The staff password is held as the `DJANGO_SUPERUSER_PASSWORD` environment variable on the hosting platform, and is stored in the database only as a salted hash.
+Passwords are never committed to the repository. The staff password is held as the `DJANGO_SUPERUSER_PASSWORD` environment variable on the hosting platform, and is stored in the database only as a salted hash. To change it, edit that variable in Render and redeploy: `build.sh` runs `python manage.py sync_superuser_password`, which applies the new value to the existing staff account.
 
 ## 11. Deployment
 

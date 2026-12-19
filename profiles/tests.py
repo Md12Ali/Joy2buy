@@ -211,3 +211,40 @@ class AccountViewTests(TestCase):
         )
         self.assertFalse(response.json()["saved"])
         self.assertEqual(self.user.profile.wishlist.count(), 0)
+
+
+class SyncSuperuserPasswordTests(TestCase):
+    """The deploy step applies a password changed in the host's settings."""
+
+    def setUp(self):
+        self.admin = get_user_model().objects.create_superuser(
+            "admin", "admin@example.com", "OldPassword123")
+
+    def run_sync(self, username="admin", password="NewPassword456"):
+        from io import StringIO
+        from unittest import mock
+
+        from django.core.management import call_command
+        env = {"DJANGO_SUPERUSER_USERNAME": username,
+               "DJANGO_SUPERUSER_PASSWORD": password}
+        out = StringIO()
+        with mock.patch.dict("os.environ", env):
+            call_command("sync_superuser_password", stdout=out)
+        self.admin.refresh_from_db()
+        return out.getvalue()
+
+    def test_new_password_from_environment_is_applied(self):
+        output = self.run_sync()
+        self.assertIn("updated", output)
+        self.assertTrue(self.admin.check_password("NewPassword456"))
+        self.assertFalse(self.admin.check_password("OldPassword123"))
+
+    def test_unchanged_password_is_left_alone(self):
+        output = self.run_sync(password="OldPassword123")
+        self.assertIn("already up to date", output)
+        self.assertTrue(self.admin.check_password("OldPassword123"))
+
+    def test_unknown_username_changes_nothing(self):
+        output = self.run_sync(username="nobody")
+        self.assertIn("skipping", output)
+        self.assertTrue(self.admin.check_password("OldPassword123"))
