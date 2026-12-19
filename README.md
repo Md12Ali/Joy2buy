@@ -603,6 +603,19 @@ The full report, with commands, outputs, manual test steps, bugs found and fixed
 
 ---
 
+### Signing in to test the live site
+
+The site has two kinds of account:
+
+| Account | How to get it | What it can do |
+| --- | --- | --- |
+| Customer | Register at `/account/signup/`, or sign in with an existing one | Shop, check out, see own orders, write reviews, keep a wishlist |
+| Staff (superuser) | Username `admin`. The password is **not** stored in this repository. The student gives it to the marker separately, through the channel the college specifies | Everything a customer can do, plus product, category and order management at `/manage/` and `/orders/manage/`, and the Django admin at `/admin/` |
+
+To test staff features, sign in at `/account/login/` with the staff account. The **Store management** link appears in the account menu. A customer test account is enough to test checkout and order history.
+
+Passwords are never committed to the repository. The staff password is held as the `DJANGO_SUPERUSER_PASSWORD` environment variable on the hosting platform, and is stored in the database only as a salted hash.
+
 ## 11. Deployment
 
 The live site runs on Render (web service) with a Neon PostgreSQL database. Complete instructions are in **[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)**. In short:
