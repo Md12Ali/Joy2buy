@@ -274,8 +274,16 @@ class StorefrontViewTests(StoreTestCase):
         response = self.client.get(self.draft.get_absolute_url())
         self.assertEqual(response.status_code, 200)
 
-    def test_unknown_page_uses_custom_404_template(self):
+    def test_unknown_address_redirects_to_shop(self):
         response = self.client.get("/this-page-does-not-exist/")
+        self.assertRedirects(response, "/")
+
+    def test_unknown_address_shows_message_on_shop(self):
+        response = self.client.get("/this-page-does-not-exist/", follow=True)
+        self.assertContains(response, "returned you to the shop")
+
+    def test_unknown_record_keeps_404_status(self):
+        response = self.client.get("/products/999999/")
         self.assertEqual(response.status_code, 404)
         self.assertTemplateUsed(response, "404.html")
 
