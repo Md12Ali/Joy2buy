@@ -667,6 +667,10 @@ Each change made in response to assessment feedback is a separate commit with a 
 | `Stop the Django admin from bypassing the locked order status change` | Bug 14: status read-only in the admin, with 3 new tests |
 | `Show test totals on the CI run page as annotations` | Test and live-check totals readable on each GitHub Actions run |
 
+| `Move hosting from Heroku to Render with a Neon database` | `render.yaml`, `build.sh`, settings for the Render host, rewritten DEPLOYMENT_GUIDE.md and this README's deployment section |
+
+The move to Render is one larger commit rather than several small ones. The hosting files, settings and deployment guide had to change together: any one of them on its own would have left a version that could not be deployed. The commit was made after Heroku access was lost in December 2026, and the history has not been rewritten or split afterwards, so it shows the work as it happened. Changes made after it are again separate commits.
+
 Run `git log --stat` to see each commit in full.
 
 ---

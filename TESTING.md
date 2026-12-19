@@ -527,13 +527,13 @@ Test accounts: a QA customer account with no special rights and a QA staff accou
 | 33 | Staff | Add, edit and delete a product | A message confirms each step; delete asks first | **Pass** (automated): `deployment_check.py` create/update/delete with messages and persistence; `products.tests` staff CRUD tests | Not yet recorded |
 | 34 | Staff | Set a product to "Draft" | It disappears from the shop but stays in the management table | **Pass** (automated): `deployment_check.py` "draft is hidden from signed-out visitors (404)" | Not yet recorded |
 | 35 | Staff | Open an order as staff, set status to "Shipped", save | Message; the customer can no longer cancel | **Pass** (scripted): "Order ... is now shipped."; customer sees no cancel button | Not yet recorded |
-| 36 | Errors | Visit `/no-such-page/` | Redirect to the shop with a message (assessment requirement) | **Pass** (automated): `products/tests.py` checks the redirect and the message; unknown product and order pages still return 404 | Not yet recorded |
+| 36 | Errors | Visit `/no-such-page/` | Redirect to the shop with a message (assessment requirement) | **Pass** (automated and scripted): `products/tests.py` checks the redirect and the message; the walkthrough confirms `/no-such-page/` lands on the shop with the message and an unknown product shows the 404 page with links back | Not yet recorded |
 | 37 | Responsive | View every page at 360-390px, 768px and 1280-1440px | No sideways scrolling; 1, 2 and 4 product columns | **Pass** (automated): `browser_checks.py`, 36 page/width runs (after bug 13 fix) | Not yet recorded |
 | 38 | Accessibility | Tab through the home page with the keyboard only | Skip link first; focus always visible; all controls reachable | **Pass** (automated): `browser_checks.py` on 12 pages (after bugs 11 and 12 fixes) | Not yet recorded |
 | 39 | Accessibility | Use a screen reader (NVDA or VoiceOver) to add to cart and check out | Cart count and messages are announced; all controls have names | **Not run** | Not yet recorded |
 | 40 | Accessibility | Zoom the browser to 200% on the home page, cart and checkout | All content usable with no loss of information | **Not run** | Not yet recorded |
 
-Scripted run output (`python tools/ui_walkthrough.py`, exit status 0):
+Scripted run output (`python tools/ui_walkthrough.py`, exit status 0). Latest run: 19 December 2026, on a local copy of the deployed code with `DEBUG` off, the `seed_store` catalogue and local-only test accounts:
 
 <details>
 <summary>Show the walkthrough results</summary>
@@ -556,9 +556,9 @@ Scripted run output (`python tools/ui_walkthrough.py`, exit status 0):
 | 19 | Signing in with a wrong password is refused | PASS | stayed on sign-in page with 'Please enter a correct username and password. Note that both fields may be case-' |
 | 20 | Checkout while signed out goes to sign in, then back to checkout with the cart kept | PASS | sent to sign in: True; then at /orders/checkout/ with 1 item(s) in cart |
 | 21 | Checkout with a blank phone and bad postcode creates no order | PASS | still on checkout; 2 field errors shown |
-| 22 | A valid order shows a reference, empties the cart and reduces stock | PASS | order 76DC2AD0567949A2: 'Order 76DC2AD0567949A2 placed. A summary is shown '; cart badge 0; stock 60 -> 59 |
-| 23 | The new order is listed on the dashboard as Pending | PASS | row: ['76DC2AD0567949A2', '13', 'Oct', '2026', '1', '£44.98'] |
-| 35 | Staff mark the order Shipped; the customer can no longer cancel | PASS | staff saw 'Order 76DC2AD0567949A2 is now shipped.'; customer cancel buttons: 0 |
+| 22 | A valid order shows a reference, empties the cart and reduces stock | PASS | order CEC83FDEC7A44528: 'Order CEC83FDEC7A44528 placed. A summary is shown '; cart badge 0; stock 60 -> 59 |
+| 23 | The new order is listed on the dashboard as Pending | PASS | row: ['CEC83FDEC7A44528', '19', 'Dec', '2026', '1', '£44.98'] |
+| 35 | Staff mark the order Shipped; the customer can no longer cancel | PASS | staff saw 'Order CEC83FDEC7A44528 is now shipped.'; customer cancel buttons: 0 |
 | 24 | Cancelling a pending/processing order restores stock | PASS | status Cancelled: True; stock 59 -> 60 |
 | 26 | A review without a rating is refused | PASS | 'Please choose a star rating.' shown |
 | 27 | A valid review appears and editing replaces it | PASS | 'Thank you - your review is live.' then 'Your review has been updated.'; edited text shown: 2, old text left: 0 |
@@ -567,7 +567,7 @@ Scripted run output (`python tools/ui_walkthrough.py`, exit status 0):
 | 30 | Saving to and removing from the wishlist toggles the button and the dashboard | PASS | 'Save to wishlist' -> 'Remove from wishlist' -> 'Save to wishlist'; on dashboard while saved: True |
 | 31 | A customer visiting /manage/ gets the 403 page | PASS | HTTP 403, 'You do not have access to this page' |
 | 32 | A 3 MB image is rejected in the browser and, with JavaScript off, by the server | PASS | 3.5 MB file. Browser: 'That image is larger than 2 MB. Please choose a smaller file.', file cleared: True. Server (JS off): ['Image files must be 2 MB or smaller.']; product saved: False |
-| 36 | An unknown address shows the custom 404 page | PASS | HTTP 404, links ['Back to the shop', 'View your cart'] |
+| 36 | An unknown address returns the visitor to the shop; an unknown product shows the 404 page | PASS | /no-such-page/ -> /, message shown: True; unknown product: HTTP 404, links ['Back to the shop', 'View your cart'] |
 
 ```text
 28 of 28 cases passed; 0 failed.
@@ -765,15 +765,19 @@ These checks were run after the move to Render, on commit `3ebc308` (the deploye
 | HTML: live home page, https://joy2buy.onrender.com/ | W3C Nu HTML Checker at validator.w3.org/nu (vnu 26.12.18), run from a phone browser | "Document checking completed. No errors or warnings to show." Screenshot: [`assets/images/screenshots/w3c-html-live-home-2026-12-19.png`](assets/images/screenshots/w3c-html-live-home-2026-12-19.png). The image report says there are no `<img>` elements, which is expected: products without photos use a placeholder `div` with `role="img"` |
 | CSS: `static/css/style.css` | W3C CSS Validator (CSS level 3 + SVG), run on the live file | No errors. Six warnings remain: five say CSS variables cannot be checked statically, and one notes an intentional background and border colour match |
 | JavaScript: `static/js/main.js` | ESLint 9 with the repo's `eslint.config.mjs` (recommended rules, browser globals) | No problems. The same config reports `no-undef` on a deliberately broken sample, so the check is working |
+| Signed-in customer and staff journeys | `tools/ui_walkthrough.py` in headless Chromium, on a local copy of the deployed code (`DEBUG` off, `seed_store` catalogue, local-only test accounts) | 28 of 28 cases passed, including checkout, cancelling an order, staff marking an order Shipped, reviews, profile and wishlist. Full table in section 5 |
+| Staff product and category CRUD | `tools/deployment_check.py` on the same local copy | 19 of 19 checks passed: create, update and delete each show a success message and are still there (or gone) in a fresh session; a Draft product is hidden from shoppers |
+| Automated tests and lint | `python manage.py test`, `flake8` | 127 tests ran, all passed (3 PostgreSQL-only tests skipped on SQLite); flake8 clean |
 | Live pages | Chrome on the live site | Home, a category page, cart and sign-in load. A missing page shows the 404 screen with links back to the shop |
 | Secrets in the repository | Search of the tracked files | None. `SECRET_KEY` and the admin password are environment variables on Render |
 
 **Changes made during these checks**
 
+- `tools/ui_walkthrough.py`: case 7 now waits for each filter's page load before using the next control (it was racing the navigation). Case 36 now expects the redirect to the shop that the assessment requires, and checks the 404 page on an unknown product instead. Case 32 scrolls the Save button into view before clicking, because Bootstrap's smooth scrolling kept it moving while the test robot clicked with JavaScript off. None of these were faults in the site.
 - `static/css/style.css`: `clip` (deprecated) replaced with `clip-path: inset(50%)` in the visually-hidden class. It has the same effect for screen readers.
 
 **Not done**
 
 - The other live pages were not run through validator.w3.org, because its bot check blocked the automated run. They were checked locally with the same engine (see above). The live home page was later checked by hand on validator.w3.org with no errors or warnings.
-- Signed-in pages (staff management, checkout) were not tested on the live site, because they need an account login.
+- Signed-in pages (staff management, checkout) were not run on the live site itself, because that needs the real staff password, which is kept only on Render. They were run on a local copy of the same code instead (see the rows above); the developer's own hand test on the live site is recorded in the "Manual result" column of section 5.
 - The admin password and `SECRET_KEY` were rotated on Render on 19 December 2026, after they were shared during development. Both are now held only in the Render environment settings.

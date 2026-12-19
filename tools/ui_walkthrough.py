@@ -207,10 +207,12 @@ def run(args):
                       "filter the list")
         def _(notes):
             public.goto(base)
-            public.select_option("#filter-sort", "price_low")
-            public.wait_for_load_state()
-            public.check("#filter-available")
-            public.wait_for_load_state()
+            # Each control submits the filter form, so wait for that page
+            # to load before touching the next one.
+            with public.expect_navigation():
+                public.select_option("#filter-sort", "price_low")
+            with public.expect_navigation():
+                public.check("#filter-available")
             prices = [float(p.replace("£", "").replace(",", ""))
                       for p in public.locator(".product-price")
                       .all_inner_texts()]
@@ -600,7 +602,11 @@ def run(args):
             page.fill("input[name=stock]", "1")
             page.select_option("select[name=status]", "draft")
             page.set_input_files("input[name=image]", str(big))
-            page.locator("main form button[type=submit]").click()
+            # Bootstrap's smooth scrolling keeps the button moving while the
+            # browser scrolls to it, so bring it into view before clicking.
+            save = page.locator("main form button[type=submit]")
+            save.scroll_into_view_if_needed()
+            save.click()
             page.wait_for_load_state()
             server_errors = page.locator(".invalid-feedback")\
                 .all_inner_texts()
@@ -614,11 +620,19 @@ def run(args):
             assert "Image files must be 2 MB or smaller." in server_errors
             assert not saved
 
-        @walk.case(36, "An unknown address shows the custom 404 page")
+        @walk.case(36, "An unknown address returns the visitor to the "
+                       "shop; an unknown product shows the 404 page")
         def _(notes):
-            response = public.goto(urljoin(base, "no-such-page/"))
+            public.goto(urljoin(base, "no-such-page/"))
+            landed = public.url
+            told = "returned you to the shop" in public.locator(
+                "body").inner_text()
+            response = public.goto(urljoin(base, "products/999999/"))
             links = public.locator("main a.btn").all_inner_texts()
-            notes.append(f"HTTP {response.status}, links {links}")
+            notes.append(f"/no-such-page/ -> {landed.split('/', 3)[-1] or '/'}"
+                         f", message shown: {told}; unknown product: HTTP "
+                         f"{response.status}, links {links}")
+            assert landed.rstrip("/") == base.rstrip("/") and told
             assert response.status == 404 and "Back to the shop" in links
 
         browser.close()
