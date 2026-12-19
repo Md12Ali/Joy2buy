@@ -754,3 +754,25 @@ None of these changed the site's behaviour.
 - **Concurrency tests need PostgreSQL.** On SQLite the 3 threaded tests are skipped; the stale-read tests still run there.
 - **Automated accessibility checks are not complete coverage.** No screen-reader or 200% zoom testing has been done yet (cases 39-40).
 - **The cart lives in the session**, so it does not follow a customer between devices.
+
+## 11. Validation and security checks (19 December 2026)
+
+These checks were run after the move to Render, on commit `3ebc308` (the deployed version).
+
+| Check | Tool | Result |
+| --- | --- | --- |
+| HTML: home, category, cart, sign-in, sign-up and 404 pages | Nu HTML checker (`vnu.jar`, the engine behind validator.w3.org), run on the pages served by the same templates locally | No errors found |
+| CSS: `static/css/style.css` | W3C CSS Validator (CSS level 3 + SVG), run on the live file | No errors. Six warnings remain: five say CSS variables cannot be checked statically, and one notes an intentional background and border colour match |
+| JavaScript: `static/js/main.js` | ESLint 9 with the repo's `eslint.config.mjs` (recommended rules, browser globals) | No problems. The same config reports `no-undef` on a deliberately broken sample, so the check is working |
+| Live pages | Chrome on the live site | Home, a category page, cart and sign-in load. A missing page shows the 404 screen with links back to the shop |
+| Secrets in the repository | Search of the tracked files | None. `SECRET_KEY` and the admin password are environment variables on Render |
+
+**Changes made during these checks**
+
+- `static/css/style.css`: `clip` (deprecated) replaced with `clip-path: inset(50%)` in the visually-hidden class. It has the same effect for screen readers.
+
+**Not done**
+
+- The W3C HTML validator on the live URLs was blocked by its bot check, so the HTML check was run locally instead.
+- Signed-in pages (staff management, checkout) were not tested on the live site, because they need an account login.
+- The admin password and `SECRET_KEY` were rotated on Render on 19 December 2026, after they were shared during development. Both are now held only in the Render environment settings.
