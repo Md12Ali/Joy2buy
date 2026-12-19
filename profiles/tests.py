@@ -248,3 +248,15 @@ class SyncSuperuserPasswordTests(TestCase):
         output = self.run_sync(username="nobody")
         self.assertIn("skipping", output)
         self.assertTrue(self.admin.check_password("OldPassword123"))
+
+    def test_migrate_applies_password_from_environment(self):
+        from io import StringIO
+        from unittest import mock
+
+        from django.core.management import call_command
+        env = {"DJANGO_SUPERUSER_USERNAME": "admin",
+               "DJANGO_SUPERUSER_PASSWORD": "FromMigrate789"}
+        with mock.patch.dict("os.environ", env):
+            call_command("migrate", verbosity=0, stdout=StringIO())
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.check_password("FromMigrate789"))
