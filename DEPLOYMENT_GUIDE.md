@@ -8,6 +8,7 @@ The live site was originally on Heroku. In December 2026 it was moved to Render 
 
 | File | Purpose |
 | --- | --- |
+| `Procfile` | The web process: `gunicorn joy2buy.wsgi`. Render runs the same command from `render.yaml` |
 | `requirements.txt` | Packages installed at build time (Django 5.2, gunicorn, psycopg2, WhiteNoise, dj-database-url, Pillow, python-dotenv, django-storages) |
 | `render.yaml` | Render Blueprint: one free Python web service, its build and start commands, and the environment variables it needs |
 | `build.sh` | Build script run on every deploy: installs packages, `collectstatic`, `migrate`, and (if the variables below are set) loads the catalogue and creates the staff account |

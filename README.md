@@ -508,6 +508,7 @@ Joy2buy/
 ├── templates/                base.html, error pages, one folder per app, includes/
 ├── static/                   css/style.css, js/main.js, images/favicon.svg
 ├── .github/workflows/        tests.yml (CI), live-checks.yml (checks the deployed site)
+├── Procfile                  gunicorn start command (web process)
 ├── tools/                    validate_site.py, browser_checks.py, ui_walkthrough.py, deployment_check.py
 ├── assets/images/screenshots Real screenshots (mobile, tablet, desktop)
 └── media/                    Uploaded images in local development only
@@ -616,7 +617,7 @@ The site was first deployed on Heroku. Access to the Heroku account used for sub
 
 | Heroku | Render |
 | --- | --- |
-| `Procfile` (release and web processes) | `render.yaml` and `build.sh` |
+| `Procfile` (web process) | Kept, so the start command is in one place. Render runs the same command from `render.yaml`; the release steps moved into `build.sh` |
 | `runtime.txt` | `PYTHON_VERSION` in `render.yaml` |
 | Heroku Postgres add-on | Neon PostgreSQL via `DATABASE_URL` |
 | Host added by hand to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` | Added automatically from `RENDER_EXTERNAL_HOSTNAME` (small change in `joy2buy/settings.py`) |
