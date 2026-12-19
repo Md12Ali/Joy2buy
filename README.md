@@ -258,7 +258,7 @@ Full-page captures of the running application at 390px (mobile), 768px (tablet) 
 - Views that change data accept `POST` only. Deleting a product shows a confirmation page; other deletions ask for confirmation in a modal.
 - Draft and archived products return 404 to shoppers. Orders can be opened only by their owner or by staff (403 otherwise).
 - Redirect targets supplied by the browser are checked to be on this site.
-- Custom 403, 404 and 500 pages keep users inside the site with a way back.
+- An address that matches no page redirects to the shop with a short message, so no visitor reaches a dead end. Unknown products and orders show the custom 404 page with a way back. Custom 403 and 500 pages also keep users inside the site.
 
 ---
 
