@@ -11,6 +11,8 @@ Submitted for the Level 5 Diploma in Web Application Development, Unit 3: Back-E
 | | |
 | --- | --- |
 | Live site | <https://joy2buy.onrender.com/> |
+
+> The live site runs on Render's free plan. After a quiet period the first page load can take up to a minute while the service wakes; reload once and it runs at normal speed. See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md#7-troubleshooting).
 | Repository | <https://github.com/Md12Ali/Joy2buy> |
 | Testing report | [TESTING.md](TESTING.md) |
 | Deployment guide | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) |
